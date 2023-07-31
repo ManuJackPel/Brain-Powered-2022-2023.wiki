@@ -1,10 +1,10 @@
 # Brain Powered BCI Course Manual
 
-## 1. Introduction
+## Introduction
 
 This manual is created for the students participating in the Brain Powered BCI (Brain-Computer Interface) course. It provides a guide to the software, packages, and code snippets essential for the project's successful completion. Due to the fast-paced evolution in software libraries and better code implementations, this manual is expected to undergo frequent updates. We encourage future students to maintain the relevance of this manual by updating it with newer and more effective methods.
 
-## 2. Using This Manual
+## Using This Manual
 
 In the course, students are tasked with designing a simple BCI setup, which includes developing a pipeline to transform brain measurements into commands and writing the code to achieve this. The manual, however, focuses more on code implementation rather than specific algorithms. Although specific pipelines will be used for illustration, we recommend documenting the project in a research report.
 
@@ -18,4 +18,19 @@ For this purpose, the contact information of previous students and contributors 
 * David Glotzbach
 * Manu Pel at manupel12@gmail.com.
 
-The subsequent sections of this manual delve into more specific details such as "Software and Packages", "Code Snippets", "Debugging and Troubleshooting", and "Additional Resources
+
+## The BCI Pipeline: Multi-device and Multi-process
+
+Brain-Computer Interfacing (BCI) is a complex domain that often involves multiple processes running in parallel across different devices. Each script in this setup serves a unique purpose.
+
+Traditionally, you may be used to running a single process on a single device to accomplish a task. However, in BCI, the scenario is quite different and more complex. Let's walk through the scripts that will always be present in this context:
+
+1. A script dedicated to reading live electrophysiological data from the EEG setup. This data is saved to a buffer, ready to be sent to Python for further processing.
+2. A second script that takes the live data, analyses the signal, and classifies it. This step determines to which class the incoming signal belongs.
+3. After classification, the class prediction is then sent to a third script, which is responsible for controlling the device in question - in our case, a drone.
+
+These scripts can be run on separate computers or consolidated on a single machine, depending on your setup. Besides these core processes, other processes might be running which aren't essential for the BCI task but can be useful. These may include a process for visualizing the EEG signal in real-time as it's being recorded and another process to store the data for later analysis. Given this, you can expect to work with between 1 and 3 computers and between 3 and 5 processes, all performing different actions.
+
+
+Important questions to keep in mind what software tools should be used for each process.  Second, how these different processes communicate with each other is critical. The smooth flow of data and instructions between processes, whether they are on the same machine or distributed across multiple computers, is fundamental to the system's overall functioning and performance. It's equally important to consider how errors in one process can influence others and how to mitigate such impacts.
+	
