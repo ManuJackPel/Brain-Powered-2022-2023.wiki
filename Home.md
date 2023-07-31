@@ -12,7 +12,8 @@ There are a plethora of online resources available including papers and tutorial
 
 One significant aspect of this project is its uniqueness from most of the courses you may have previously encountered. It involves continuing a system built by previous students, and with the variety of applications running in parallel on specialized hardware, complex debugging issues are expected to arise. Although we have tried to document many of these issues, some may have been missed. Whenever a particularly challenging bug arises, we recommend reaching out to previous course participants for advice and potential solutions.
 
-For this purpose, the contact information of previous students and contributors to this guide are provided. You may reach out to:
+For this purpose, the contact information of previous students and contributors to this guide are provided. You may reach out to:4
+
 * Brandon Chin-A-Lien at bchinalien@outlook.com
 * David Glotzbach
 * Manu Pel at manupel12@gmail.com.
