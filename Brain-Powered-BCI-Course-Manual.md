@@ -1,6 +1,5 @@
-# Brain Powered BCI Course Manual
 
-## Introduction
+# Introduction
 
 This manual is created for the students participating in the Brain Powered BCI (Brain-Computer Interface) course. It provides a guide to the software, packages, and code snippets essential for the project's successful completion. Due to the fast-paced evolution in software libraries and better code implementations, this manual is expected to undergo frequent updates. We encourage future students to maintain the relevance of this manual by updating it with newer and more effective methods.
 
