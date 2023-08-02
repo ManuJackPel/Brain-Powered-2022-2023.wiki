@@ -33,4 +33,18 @@ These scripts can be run on separate computers or consolidated on a single machi
 
 
 Important questions to keep in mind what software tools should be used for each process. Each process can be implemented using a variety of libraries, which each library having specific pros and cons. Additionally, one should consider how these different processes communicate with each other is critical. The smooth flow of data and instructions between processes, whether they are on the same machine or distributed across multiple computers, is fundamental to the system's overall functioning and performance and performance. Here too a variety of protocols can be used. Lastly, it is important to consider how errors in one process can influence others and how to mitigate such impacts.
-	
+
+# Communication between processes
+Sharing information between tasks in a Brain-Computer Interface depends on where and how the tasks are set up. If tasks are in the same script or on the same computer, they can share information more easily. But if they're on different computers or use different internet connections, it can be trickier. This can affect how well your interface works. We'll explore this more in the next sections of this manual.
+
+## Communicating when written in the same Python scripts
+
+Navigating concurrency and parallelism in Python can be complex due to the Global Interpreter Lock (GIL), which allows only one thread to execute at a time. Yet, Python provides three methods to work around this:
+
+Navigating concurrency and parallelism in Python can be complex due to the Global Interpreter Lock (GIL), which allows only one thread to execute at a time. Yet, Python provides three methods to work around this:
+
+1. Multithreading: The simplest method, enabling several operations to run concurrently within the same program space. Bear in mind that the GIL means only one thread can execute at a time. For more information, refer to Python's [threading documentation](https://docs.python.org/3/library/threading.html).
+
+1. Asyncio: A more complicated method that doesn't facilitate easy parallelism but can handle asynchronous I/O operations more efficiently. Learn more from Python's [asyncio documentation](https://docs.python.org/3/library/asyncio.html).
+
+1. Multiprocessing: This is a more complex method but allows for real parallelism as it uses separate processes instead of threads. Each process runs in its own Python interpreter on multiple CPUs. Additionally, the multiprocessing module provides certain datatypes for easier communication between processes. We opted for multiprocessing in our setup, and a detailed explanation and implementation will follow. Explore Python's [multiprocessing documentation](https://docs.python.org/3/library/multiprocessing.html) for more insight.
