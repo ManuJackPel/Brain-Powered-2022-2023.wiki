@@ -49,6 +49,7 @@ Navigating concurrency and parallelism in Python can be complex due to the Globa
 
 1. Multiprocessing: This is a more complex method but allows for real parallelism as it uses separate processes instead of threads. Each process runs in its own Python interpreter on multiple CPUs. Additionally, the multiprocessing module provides certain datatypes for easier communication between processes. We opted for multiprocessing in our setup, and a detailed explanation and implementation will follow. Explore Python's [multiprocessing documentation](https://docs.python.org/3/library/multiprocessing.html) for more insight.
 
+Below you can find a simplified code snippet on how we utilized Multiprocessing using Queues. The important take away is that you have to process running in parallel. One for acquiring the data and one for processing it. First we define in a function what we want each process to do. Then we initialize them into multiprocessing Process variables. Once we want the processes to begin we use the .start() method. We use a Queue with a maxsize of 5, the maxsize is arbritary as you should never really data building up in your Queue. 
 
 ```python
 from multiprocessing import Process, Queue
@@ -72,7 +73,7 @@ def data_processing(queue_with_data):
             print(f"Data processed: {processed_data}")  
 
 if __name__ == "__main__":
-    data_queue = Queue()  # Initialize a Queue to store data
+    data_queue = Queue(maxsize=5)  # Initialize a Queue to store data
 
     # Define new processes that call the data_acquisition and data_processing functions
     data_acquisition_process = Process(target=data_acquisition, args=(data_queue,))
@@ -83,6 +84,20 @@ if __name__ == "__main__":
     data_processing_process.start()
 
 ```
+### Common Issues
+
+#### Timing
+When not keeping track of the timing of processes signifcant details can build up. This kind of delay can arise when one process is significantly slower than another. If Process 1 is producing data faster than Process 2 can consume and process it, this can lead to a backlog of unprocessed data. In context of BCIs, this makes it that your classifications become more and more delayed. Therefore data processing should always be quicker then data acquisition. For example if you are processing arrays of size 250, the time it takes to get 250 values should be higher then the time it takes to process those values.
+
+#### Datatypes
+Always be aware of the types of data that you're passing between processes. Python's multiprocessing uses the [pickle](https://docs.python.org/3/library/pickle.html) module under the hood to serialize and deserialize data that's being transferred between processes. However, not all data types can be serialized by pickle.
+
+A common issue arises with [ctypes](https://docs.python.org/3/library/ctypes.html), a foreign function library for Python that provides C-compatible data types. ctypes can't be pickled, and trying to pass a ctypes object between processes will raise an error. This is where understanding the nature of data serialization and the constraints of pickle can save a lot of debugging time. 
+
+To get around this issue, you could:
+
+* Convert the data to a type that can be pickled before passing it to another process. This might involve changing your data structures or the way your code operates.
+* Alternatively, you could initialize the variable in the process where you intend to use it. This way, you avoid having to pass it between processes.
 
 ## Communicating on different devices with same internet
 
