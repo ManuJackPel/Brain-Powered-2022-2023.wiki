@@ -50,14 +50,15 @@ Navigating concurrency and parallelism in Python can be complex due to the Globa
 1. Multiprocessing: This is a more complex method but allows for real parallelism as it uses separate processes instead of threads. Each process runs in its own Python interpreter on multiple CPUs. Additionally, the multiprocessing module provides certain datatypes for easier communication between processes. We opted for multiprocessing in our setup, and a detailed explanation and implementation will follow. Explore Python's [multiprocessing documentation](https://docs.python.org/3/library/multiprocessing.html) for more insight.
 
 
-> from multiprocessing import Process, Queue
+```python
+from multiprocessing import Process, Queue
 import time
 import random
 
 # Function to simulate a long-running data acquisition
 def data_acquisition(queue_to_store_data):
-    for _ in range(5):
-        time.sleep(random.randint(2, 5))  # Simulate time taken to acquire data
+    for _ in range(10000):
+        time.sleep(1/250)  # Simulate time taken to acquire data
         data = random.randint(1, 100)  # Simulate acquired data
         print(f"Data acquired: {data}")
         queue_to_store_data.put(data)  # Put the data in the queue
@@ -67,8 +68,8 @@ def data_processing(queue_with_data):
     while True:
         if not queue_with_data.empty():
             data = queue_with_data.get()  # Get the data from the queue
-            time.sleep(random.randint(1, 3))  # Simulate time taken to process data
-            print(f"Data processed: {data ** 2}")  # Simulate data processing by squaring
+            processed_data = data  ** 2 # Process data
+            print(f"Data processed: {processed_data}")  
 
 if __name__ == "__main__":
     data_queue = Queue()  # Initialize a Queue to store data
@@ -81,9 +82,7 @@ if __name__ == "__main__":
     data_acquisition_process.start()
     data_processing_process.start()
 
-    # Wait for the processes to finish
-    data_acquisition_process.join()
-    data_processing_process.join()
+```
 
 ## Communicating on different devices with same internet
 
