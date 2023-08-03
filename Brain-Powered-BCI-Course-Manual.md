@@ -49,6 +49,42 @@ Navigating concurrency and parallelism in Python can be complex due to the Globa
 
 1. Multiprocessing: This is a more complex method but allows for real parallelism as it uses separate processes instead of threads. Each process runs in its own Python interpreter on multiple CPUs. Additionally, the multiprocessing module provides certain datatypes for easier communication between processes. We opted for multiprocessing in our setup, and a detailed explanation and implementation will follow. Explore Python's [multiprocessing documentation](https://docs.python.org/3/library/multiprocessing.html) for more insight.
 
+
+> from multiprocessing import Process, Queue
+import time
+import random
+
+# Function to simulate a long-running data acquisition
+def data_acquisition(queue_to_store_data):
+    for _ in range(5):
+        time.sleep(random.randint(2, 5))  # Simulate time taken to acquire data
+        data = random.randint(1, 100)  # Simulate acquired data
+        print(f"Data acquired: {data}")
+        queue_to_store_data.put(data)  # Put the data in the queue
+
+# Function to process data
+def data_processing(queue_with_data):
+    while True:
+        if not queue_with_data.empty():
+            data = queue_with_data.get()  # Get the data from the queue
+            time.sleep(random.randint(1, 3))  # Simulate time taken to process data
+            print(f"Data processed: {data ** 2}")  # Simulate data processing by squaring
+
+if __name__ == "__main__":
+    data_queue = Queue()  # Initialize a Queue to store data
+
+    # Define new processes that call the data_acquisition and data_processing functions
+    data_acquisition_process = Process(target=data_acquisition, args=(data_queue,))
+    data_processing_process = Process(target=data_processing, args=(data_queue,))
+
+    # Start the processes
+    data_acquisition_process.start()
+    data_processing_process.start()
+
+    # Wait for the processes to finish
+    data_acquisition_process.join()
+    data_processing_process.join()
+
 ## Communicating on different devices with same internet
 
 There are various reasons why you might not be able to run all processes in a single Python script. For example, if a process is running outside Python or on a different computer, using Python's multiprocessing library will not be possible. In such situations, where both devices are connected to the same Wi-Fi network, the Lab Streaming Layer (LSL) protocol can be utilized. LSL is a protocol designed for real-time data collection in research environments. It allows for the exchange of time-series data between programs. However, it's important to note that LSL operates over  unencrypted networks, so secured networks like eduroam aren't compatible.
