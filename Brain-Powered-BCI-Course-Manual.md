@@ -48,3 +48,24 @@ Navigating concurrency and parallelism in Python can be complex due to the Globa
 1. Asyncio: A more complicated method that doesn't facilitate easy parallelism but can handle asynchronous I/O operations more efficiently. Learn more from Python's [asyncio documentation](https://docs.python.org/3/library/asyncio.html).
 
 1. Multiprocessing: This is a more complex method but allows for real parallelism as it uses separate processes instead of threads. Each process runs in its own Python interpreter on multiple CPUs. Additionally, the multiprocessing module provides certain datatypes for easier communication between processes. We opted for multiprocessing in our setup, and a detailed explanation and implementation will follow. Explore Python's [multiprocessing documentation](https://docs.python.org/3/library/multiprocessing.html) for more insight.
+
+## Communicating on different devices with same internet
+
+There are various reasons why you might not be able to run all processes in a single Python script. For example, if a process is running outside Python or on a different computer, using Python's multiprocessing library will not be possible. In such situations, where both devices are connected to the same Wi-Fi network, the Lab Streaming Layer (LSL) protocol can be utilized. LSL is a protocol designed for real-time data collection in research environments. It allows for the exchange of time-series data between programs. However, it's important to note that LSL operates over  unencrypted networks, so secured networks like eduroam aren't compatible.
+
+Alternatively, when two processes are on the same device you can read and write to a CSV. In theory, this would be slower then LSL, but in practice this should not matter for lower amount of data.
+
+## Communicating on different devices without same internet
+
+Sometimes, two devices may not be able to share the same internet connection, which eliminates the possibility of using multiprocessing and the Lab Streaming Layer (LSL) for data sharing. However, there are several other methods that can be used for communication between devices, such as Bluetooth or TCP/IP. For our setup, we chose to use TCP/IP communication via an Ethernet cable. This method was chosen because we felt that it would be quicker and stabler relative to Bluetooth. Using Ethernet can often provide a more stable and faster connection than wireless alternatives.
+
+# Basic Code Implementations
+
+## Multiprocessing
+
+## Lab-Streaming Layer Inlet and Outlet
+
+## TCP/IP
+
+
+
