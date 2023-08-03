@@ -92,7 +92,7 @@ When not keeping track of the timing of processes signifcant details can build u
 #### Datatypes
 Always be aware of the types of data that you're passing between processes. Python's multiprocessing uses the [pickle](https://docs.python.org/3/library/pickle.html) module under the hood to serialize and deserialize data that's being transferred between processes. However, not all data types can be serialized by pickle.
 
-A common issue arises with [ctypes](https://docs.python.org/3/library/ctypes.html), a foreign function library for Python that provides C-compatible data types. ctypes can't be pickled, and trying to pass a ctypes object between processes will raise an error. This is where understanding the nature of data serialization and the constraints of pickle can save a lot of debugging time. 
+A common issue arises with [ctypes](https://docs.python.org/3/library/ctypes.html), a library for Python that provides C-compatible data types. ctypes can't be pickled, and trying to pass a ctypes object between processes will raise an error. This is where understanding the nature of data serialization and the constraints of pickle can save a lot of debugging time. 
 
 To get around this issue, you could:
 
