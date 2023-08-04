@@ -123,21 +123,20 @@ from pylsl import StreamInfo, StreamOutlet
 import numpy as np
 import time
 
-# Set up the LSL stream
-info = StreamInfo('SineWave', 'EEG', 2, 100, 'float32', 'sine_wave_id')
+# Set up the LSL stream 
+# name: 'RandomNoise'
+# type: 'EEG'
+# channel_count: 2
+# freq_rate: 100
+info = StreamInfo('RandomNoise', 'EEG', 2, 100, 'float32', 'random_noise_id')
 
 outlet = StreamOutlet(info)
 
-# Set up the sinusoidal wave parameters
-frequency1 = 10  # frequency of first sine wave
-frequency2 = 20  # frequency of second sine wave
+# Set up the noise parameters
 sample_rate = 100  # sample rate of the LSL stream
-time_start = time.time()
 
 while True:
-    # Generate the sample for the current time
-    t = time.time() - time_start
-    sample = [np.sin(2 * np.pi * frequency1 * t), np.sin(2 * np.pi * frequency2 * t)]
+    sample = np.random.uniform(-1, 1, 2)  # generate 2 random values between -1 and 1
 
     # Push the sample into the LSL stream
     outlet.push_sample(sample)
@@ -145,8 +144,26 @@ while True:
     # Wait for the next sample
     time.sleep(1.0 / sample_rate)
 
-```
 
+```
+```python
+from pylsl import StreamInlet, resolve_stream
+import time
+
+# Wait until a stream named 'RandomNoise' is available
+print("Looking for 'RandomNoise' stream...")
+streams = resolve_stream('name', 'RandomNoise')
+
+# Create a new inlet to read from the stream
+inlet = StreamInlet(streams[0])
+print("Connected to 'RandomNoise' stream.")
+
+# Continuously read samples from the inlet
+while True:
+    sample, timestamp = inlet.pull_sample()
+    print(f"Received sample at time {timestamp}: {sample}")
+    time.sleep(0.01)
+```
 ## Communicating on different devices without same internet
 
 Sometimes, two devices may not be able to share the same internet connection, which eliminates the possibility of using multiprocessing and the Lab Streaming Layer (LSL) for data sharing. However, there are several other methods that can be used for communication between devices, such as Bluetooth or TCP/IP. For our setup, we chose to use TCP/IP communication via an Ethernet cable. This method was chosen because we felt that it would be quicker and stabler relative to Bluetooth. Using Ethernet can often provide a more stable and faster connection than wireless alternatives.
