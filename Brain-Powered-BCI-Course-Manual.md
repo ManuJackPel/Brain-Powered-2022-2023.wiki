@@ -18,7 +18,7 @@ For this purpose, the contact information of previous students and contributors 
 * Manu Pel at manupel12@gmail.com.
 
 
-## The BCI Pipeline: Multi-device and Multi-process
+## The BCI Pipeline: Many Devices and Many Processess
 
 Brain-Computer Interfacing (BCI) is a complex domain that often involves multiple processes running in parallel across different devices. Each script in this setup serves a unique purpose.
 
