@@ -141,11 +141,10 @@ while True:
     # Push the sample into the LSL stream
     outlet.push_sample(sample)
 
-    # Wait for the next sample
+    # Simulate time it takes to generate next sample
     time.sleep(1.0 / sample_rate)
-
-
 ```
+
 ```python
 from pylsl import StreamInlet, resolve_stream
 import time
@@ -162,7 +161,13 @@ print("Connected to 'RandomNoise' stream.")
 while True:
     sample, timestamp = inlet.pull_sample()
     print(f"Received sample at time {timestamp}: {sample}")
-    time.sleep(0.01)
+
+### Common Issues
+#### Lingering Stream Outlets when Multiprocessing
+With multiprocessing, StreamOutlets might not shut down correctly, causing the script to run in the background. This can lead to data coming from the old stream when a new inlet is initialized. You can avoid this by ensuring processes are terminated properly. If a lingering stream outlet is found, manually terminate it using tools like Windows' Task Manager or Linux's 'kill' command.
+#### Issues with Connectivity
+As LSL works on the network level, it's subject to the same connectivity and network issues that affect other networked applications. Issues can arise due to firewall settings, network configurations, or hardware problems.
+
 ```
 ## Communicating on different devices without same internet
 
