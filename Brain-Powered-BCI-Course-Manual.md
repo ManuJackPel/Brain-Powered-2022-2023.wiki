@@ -103,7 +103,7 @@ To get around this issue, you could:
 
 There are various reasons why you might not be able to run all processes in a single Python script. For example, if a process is running outside Python or on a different computer, using Python's multiprocessing library will not be possible. In such situations, where both devices are connected to the same Wi-Fi network, the Lab Streaming Layer (LSL) protocol can be utilized. LSL is a protocol designed for real-time data collection in research environments. It allows for the exchange of time-series data between programs. However, it's important to note that LSL operates over  unencrypted networks, so secured networks like eduroam aren't compatible.
 
-Alternatively, when two processes are on the same device you can read and write to a CSV. In theory, this would be slower then LSL, but in practice this should not matter for lower amount of data.
+Alternatively, when two processes are on the same device you can read and write to a CSV. In theory, this would be slower then LSL, but in practice this likely will not matter when dealing with small amount of data.
 
 ## Communicating on different devices without same internet
 
