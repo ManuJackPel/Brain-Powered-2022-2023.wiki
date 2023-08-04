@@ -101,22 +101,56 @@ To get around this issue, you could:
 
 ## Communicating on different devices with same internet
 
-There are various reasons why you might not be able to run all processes in a single Python script. For example, if a process is running outside Python or on a different computer, using Python's multiprocessing library will not be possible. In such situations, where both devices are connected to the same Wi-Fi network, the Lab Streaming Layer (LSL) protocol can be utilized. LSL is a protocol used for handling real-time streaming of time-series data across a network, making it particularly well-suited for handling data in research and experimentation contexts. With LSL, you can create 'inlets' which trasmit the data, and 'outlets' which receive that data. However, it's important to note that LSL will not work over secured networks like eduroam. We recommend using a personal hotspot. 
+There are various reasons why you might not be able to run all processes in a single Python script. For example, if a process is running outside Python or on a different computer, using Python's multiprocessing library will not be possible. In such situations, where both devices are connected to the same Wi-Fi network, the Lab Streaming Layer (LSL) protocol can be utilized. LSL is a protocol used for handling real-time streaming of time-series data across a network, making it particularly well-suited for handling data in research and experimentation contexts. Within Python LSL is handled by the [pylsl library](https://labstreaminglayer.readthedocs.io/info/getting_started.html).  However, it's important to note that LSL will not work over secured networks like eduroam. We recommend using a personal hotspot. 
 
 
-Alternatively, when two processes are on the same device you just can read and write to a CSV. In theory, this would be slower then LSL, but in practice this likely will not matter when dealing with small amount of data.
+With LSL, you can create 'inlets' which receive the data, and 'outlets' which transmit that data. Alternatively, when two processes are on the same device you just can read and write to a CSV. In theory, this would be slower then LSL, but in practice this likely will not matter when dealing with small amount of data.
+
+
+When creating an outlet in pylsl, you need to specify a few details:
+
+* name: This is a unique identifier for your stream. It should be something that describes what the data represents. For example, 'EEG' or 'SineWave'.
+* type: This describes the type of data your stream is handling. It could be 'EEG', 'EyeTracking', 'MotionCapture', 'Audio', etc. This makes it easier for outlets to find the correct stream.
+* channel_count: This is the number of channels of data. For example, if your EEG setup has 64 electrodes, this value would be 64.
+* nominal_srate: This is the sampling rate (in Hz) of your stream. If your stream doesn't have a fixed sampling rate, you can specify this as pylsl.cf_irregular_rate.
+* channel_format: This is the format of the data in your stream. It could be one of several formats, including 'float32', 'double64', 'int32', etc. This determines how much memory each data point uses.
+* source_id: This is an additional unique identifier for the stream. It should remain the same across different sessions of the same experiment or setup.
+
+Creating an outlet is a bit simpler. You just need to specify which stream you want to connect to. In most documentation, you do this by specifying the type of stream you want. However, we recommend using ad unique identifier like the name or source_id to avoid confusion when multiple inlets are present. To find and connect to a stream, we use something known as a 'resolver'. This function essentially searches for streams that match the criteria you have set, returning a list of suitable matches.  You then create an inlet by passing one of the found streams to the StreamInlet constructor. Now you can pull data from this inlet using its pull_sample method. This will return a list (sample) containing the current data from all channels of the stream, as well as a timestamp indicating when the sample was taken.
+
+```python
+from pylsl import StreamInfo, StreamOutlet
+import numpy as np
+import time
+
+# Set up the LSL stream
+info = StreamInfo('SineWave', 'EEG', 2, 100, 'float32', 'sine_wave_id')
+
+outlet = StreamOutlet(info)
+
+# Set up the sinusoidal wave parameters
+frequency1 = 10  # frequency of first sine wave
+frequency2 = 20  # frequency of second sine wave
+sample_rate = 100  # sample rate of the LSL stream
+time_start = time.time()
+
+while True:
+    # Generate the sample for the current time
+    t = time.time() - time_start
+    sample = [np.sin(2 * np.pi * frequency1 * t), np.sin(2 * np.pi * frequency2 * t)]
+
+    # Push the sample into the LSL stream
+    outlet.push_sample(sample)
+
+    # Wait for the next sample
+    time.sleep(1.0 / sample_rate)
+
+```
 
 ## Communicating on different devices without same internet
 
 Sometimes, two devices may not be able to share the same internet connection, which eliminates the possibility of using multiprocessing and the Lab Streaming Layer (LSL) for data sharing. However, there are several other methods that can be used for communication between devices, such as Bluetooth or TCP/IP. For our setup, we chose to use TCP/IP communication via an Ethernet cable. This method was chosen because we felt that it would be quicker and stabler relative to Bluetooth. Using Ethernet can often provide a more stable and faster connection than wireless alternatives.
 
-# Basic Code Implementations
-
-## Multiprocessing
-
-## Lab-Streaming Layer Inlet and Outlet
-
-## TCP/IP
 
 
 
