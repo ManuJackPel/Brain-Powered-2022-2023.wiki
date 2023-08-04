@@ -162,13 +162,14 @@ while True:
     sample, timestamp = inlet.pull_sample()
     print(f"Received sample at time {timestamp}: {sample}")
 
+```
+
 ### Common Issues
 #### Lingering Stream Outlets when Multiprocessing
 With multiprocessing, StreamOutlets might not shut down correctly, causing the script to run in the background. This can lead to data coming from the old stream when a new inlet is initialized. You can avoid this by ensuring processes are terminated properly. If a lingering stream outlet is found, manually terminate it using tools like Windows' Task Manager or Linux's 'kill' command.
 #### Issues with Connectivity
 As LSL works on the network level, it's subject to the same connectivity and network issues that affect other networked applications. Issues can arise due to firewall settings, network configurations, or hardware problems.
 
-```
 ## Communicating on different devices without same internet
 
 Sometimes, two devices may not be able to share the same internet connection, which eliminates the possibility of using multiprocessing and the Lab Streaming Layer (LSL) for data sharing. However, there are several other methods that can be used for communication between devices, such as Bluetooth or TCP/IP. For our setup, we chose to use TCP/IP communication via an Ethernet cable. This method was chosen because we felt that it would be quicker and stabler relative to Bluetooth. Using Ethernet can often provide a more stable and faster connection than wireless alternatives.
