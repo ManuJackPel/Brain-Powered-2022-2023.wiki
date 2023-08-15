@@ -149,10 +149,9 @@ In order for the laptops to establish a connection, their ethernet adapters need
 3) Establishing a TCP connection using Python socket:
 When using TCP, there is always a host and a client. Though communication between host and client can be bidirectional, it is conventional practise to pick the host as the computer sending the most data. In our case, this is the laptop sending drone commands to the computer that connects to the drone. The following are example codes that use Python's socket library:
 
-```
 Server code (to run on the host computer):
 
-python
+```python
 import socket
 
 # create a socket object
@@ -179,9 +178,9 @@ while True:
     clientsocket.close()
 
 ```
+Client code (to run on the second computer):
 
-```
-python
+```python
 import socket
 
 # create a socket object
