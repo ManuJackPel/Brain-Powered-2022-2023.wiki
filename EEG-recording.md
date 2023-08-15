@@ -1,5 +1,8 @@
 # PsyPhy
-In order to record EEG, we had used the newly deisgned PsyPhy for both on- and offline EEG data acquisistion. The PsyPhy connects to the computer via WiFi and it's data was obtained using EventIDE.
+In order to record EEG, we had used the newly deisgned PsyPhy for both on- and offline EEG data acquisistion. The PsyPhy connects to the computer via WiFi and it's data was obtained using EventIDE (more information below).
+
+# EventIDE
+We make ze PshyPhy work using EventIDE.
 
 # g.tec MobiLab
 Before we had access to the PsyPhy, we used g.tec's MobiLab. This device has less channels however, and it's outdated proprietary drivers and software made a bit cumbersome to setup. We managed to get it to work using OpenVibe (see below). In order to connect the MobiLab, a VGA to usb adapter was required. In our case, we used the Alteq Prolific adapter, of which the driver can be found here: [https://www.lmt.de/latest/Drivers/USB,%20PCIe-serial/PL2303_Prolific_DriverInstaller_v1_12_0/](https://www.lmt.de/latest/Drivers/USB,%20PCIe-serial/PL2303_Prolific_DriverInstaller_v1_12_0/).
