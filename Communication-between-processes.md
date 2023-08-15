@@ -146,8 +146,11 @@ The laptops have to be connected directly using an ethernet cable. A USB etherne
 2) IP address setup: 
 In order for the laptops to establish a connection, their ethernet adapters need to be set to a static IPV4 address. Importantly, the network portion of both addresses needs to be the same. The network ID of the IPV4 address is the first three numbers, and the host ID is the last number, which identifies the computer on the network. For example, one might choose the address 192.168.1.1 for one computer and 192.168.1.2 for the other, assuming that these addresses do not coincide with any other devices connected to the computers. In any case, the subnet mask of the ethernet adapters needs to be set to 255.255.255.0.
 
-3) Establishing a TCP connection using Python socket:
+3) Setting the network priorities: If you want the computers to be connected to the drone and EEG device over Wi-Fi, but communicate with each other over Ethernet, you need to ensure the routing tables on the computers are configured correctly. This might require changing the 'metric' or 'priority' of the Ethernet connection to be higher than the Wi-Fi connection. The exact steps to do this will depend on your operating system.
+
+4) Establishing a TCP connection using Python socket:
 When using TCP, there is always a host and a client. Though communication between host and client can be bidirectional, it is conventional practise to pick the host as the computer sending the most data. In our case, this is the laptop sending drone commands to the computer that connects to the drone. The following are example codes that use Python's socket library:
+
 
 Server code (to run on the host computer):
 
@@ -178,6 +181,7 @@ while True:
     clientsocket.close()
 
 ```
+
 Client code (to run on the second computer):
 
 ```python
