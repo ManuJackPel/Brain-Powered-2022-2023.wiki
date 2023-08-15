@@ -137,7 +137,66 @@ As LSL works on the network level, it's subject to the same connectivity and net
 
 ## Communicating on different devices without same internet
 
-Sometimes, two devices are unable to share the same internet connection, which eliminates the possibility of using multiprocessing and the Lab Streaming Layer (LSL) for data sharing. However, there are several other methods that can be used for communication between devices, such as Bluetooth or TCP/IP. For our setup, we chose to use TCP/IP communication via an Ethernet cable. This method was chosen because we felt that it would be quicker and stabler relative to Bluetooth. Using Ethernet can often provide a more stable and faster connection than wireless alternatives.
+Sometimes, two devices are unable to share the same internet connection, which eliminates the possibility of using multiprocessing and the Lab Streaming Layer (LSL) for data sharing. For example, when both a drone and an EEG recorder are connected to the computer through wifi, like in our case. However, there are several other methods that can be used for communication between devices, such as Bluetooth or TCP/IP. For our setup, we chose to use TCP/IP communication via an Ethernet cable. This method was chosen because we felt that it would be quicker and stabler relative to Bluetooth. Using Ethernet can often provide a more stable and faster connection than wireless alternatives.
 
+In order to accomplish a TCP connection between two laptops through ethernet, a few steps have to be undertaken.
+1) Wiring:
+The laptops have to be connected directly using an ethernet cable. A USB ethernet dongle can be used if one or both laptops lack an ethernet port. 
 
-[David stuk TCP/IP en ethernet]
+2) IP address setup: 
+In order for the laptops to establish a connection, their ethernet adapters need to be set to a static IPV4 address. Importantly, the network portion of both addresses needs to be the same. The network ID of the IPV4 address is the first three numbers, and the host ID is the last number, which identifies the computer on the network. For example, one might choose the address 192.168.1.1 for one computer and 192.168.1.2 for the other, assuming that these addresses do not coincide with any other devices connected to the computers. In any case, the subnet mask of the ethernet adapters needs to be set to 255.255.255.0.
+
+3) Establishing a TCP connection using Python socket:
+When using TCP, there is always a host and a client. Though communication between host and client can be bidirectional, it is conventional practise to pick the host as the computer sending the most data. In our case, this is the laptop sending drone commands to the computer that connects to the drone. The following are example codes that use Python's socket library:
+
+`
+Server code (to run on the host computer):
+
+python
+import socket
+
+# create a socket object
+serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+# get local machine name (replace with your manually set IP)
+host = "192.168.1.1" 
+port = 9999
+
+# bind to the port
+serversocket.bind((host, port))
+
+# queue up to 5 requests
+serversocket.listen(5)
+
+while True:
+    # establish a connection
+    clientsocket, addr = serversocket.accept()
+
+    print("Got a connection from %s" % str(addr))
+
+    msg = 'Thank you for connecting'+ "\r\n"
+    clientsocket.send(msg.encode('ascii'))
+    clientsocket.close()
+
+`
+
+`python
+import socket
+
+# create a socket object
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM) 
+
+# get local machine name (replace with the server's manually set IP)
+host = "192.168.1.1" 
+port = 9999
+
+# connection to hostname on the port.
+s.connect((host, port)) 
+
+# receive no more than 1024 bytes
+msg = s.recv(1024) 
+
+s.close()
+print (msg.decode('ascii'))
+`
+
