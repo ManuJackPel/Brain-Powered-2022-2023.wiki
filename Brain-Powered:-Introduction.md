@@ -11,7 +11,7 @@ One significant aspect of this project is its uniqueness from most of the course
 For this purpose, the contact information of previous students and contributors to this guide are provided. You may reach out to:4
 
 * Brandon Chin-A-Lien at bchinalien@outlook.com
-* David Glotzbach
+* David Glotzbach at davidglotzbach3@gmail.com
 * Manu Pel at manupel12@gmail.com.
 
 
