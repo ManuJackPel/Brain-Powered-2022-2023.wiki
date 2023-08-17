@@ -1,6 +1,6 @@
 The Parrot AR drone 2.0 has a dedicated python library,`pyardrone`, which can be found via this link: https://pyardrone.readthedocs.io/en/latest/intro/. 
 
-The main takeaway of the script below is to demonstrate how the tcp connection works via the `socket library` and thus can receive commands which can be translated into movement. There is also an abort option when ctrl + c is pressed. 
+The main takeaway of the script below is to demonstrate how the tcp connection works via the `socket` library and thus the drone can receive commands which can be translated into movement. There is also an abort option when ctrl + c is pressed. 
 
 ``` ruby import signal
 import time
