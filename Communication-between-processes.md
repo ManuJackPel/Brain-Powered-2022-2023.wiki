@@ -6,8 +6,6 @@ Sharing information between tasks in a Brain-Computer Interface depends on where
 
 Navigating concurrency and parallelism in Python can be complex due to the Global Interpreter Lock (GIL), which allows only one thread to execute at a time. Yet, Python provides three methods to work around this:
 
-Navigating concurrency and parallelism in Python can be complex due to the Global Interpreter Lock (GIL), which allows only one thread to execute at a time. Yet, Python provides three methods to work around this:
-
 1. Multithreading: The simplest method, enabling several operations to run concurrently within the same program space. Bear in mind that the GIL means only one thread can execute at a time. For more information, refer to Python's [threading documentation](https://docs.python.org/3/library/threading.html).
 
 1. Asyncio: A more complicated method that doesn't facilitate easy parallelism but can handle asynchronous I/O operations more efficiently. Learn more from Python's [asyncio documentation](https://docs.python.org/3/library/asyncio.html).
