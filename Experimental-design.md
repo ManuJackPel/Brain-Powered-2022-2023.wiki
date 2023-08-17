@@ -8,7 +8,7 @@ A total of 70 trials per condition ('L', 'R' or rhomboid) were given per task. E
 
 _Fig 1:_ These are the visual stimuli presented to the participant. The rhomboids are depicted in the top of the image, the letters are depicted on the bottom.
 
-# EventIDE
+# EventIDE settings for the task program
 In order to program the above task, we used EventIDE by OkazoLab. In our case it was a sensible decision to make, as the data acquisition of electrophysiological data was also performed using EventIDE. The software is able to handle both tasks well simultaneously and provides many useful tools to design a task, including an extensive but oganized graphical logger of all the viewing- and loading times during the task (in miliseconds) so you can make sure the task performs exactly how you want it to.
 
 Every screen of the task is created as what is called an event in the software. An event can contain graphical elements like a white background and some sort of stimuli, but also elements that help the program run like you want it to. For example, you may want it to randomly select a condition at the onset of loading the event. This can be done by adding the condition list element in the respective event. 
