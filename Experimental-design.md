@@ -12,4 +12,4 @@ _Fig 1:_ These are the visual stimuli presented to the participant. The rhomboid
 We use ja
 
 # PsychoPy
-To make a training GUI, we first resorted to PsychoPy, which is a well designed piece of software meant to create a psychological task without any major programming. It is based on Python, and compiling the task will result in a Python script you can run without running PsychoPy.
+To make a training GUI, we first resorted to PsychoPy, which is a well designed piece of software meant to create a psychological task program without doing any major programming. It is based on Python, and compiling the task will result in a Python script you can run without running the PsychoPy software itself. Every part of the task 
