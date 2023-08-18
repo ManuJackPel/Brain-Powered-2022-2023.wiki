@@ -8,4 +8,4 @@ The pipeline used in the academic year of 2022-2023 was relatively simple. Parti
 
 This pipeline was adapted from Dr. Marijn van Vliet. We recommend consulting his videos and source code for a better explanation. We will only indicate the main differences between his setup and ours. Notably, we use motor movements as opposed to motor imagery but this does not make much of a difference in the pipeline.
 
-[![Watch the video](https://i.stack.imgur.com/Vp2cE.png)](https://www.youtube.com/watch?v=EAQcu6DLAS0)
+[![Dr. van Vliet's tutorial](https://www.youtube.com/watch?v=EAQcu6DLAS0)](https://www.youtube.com/watch?v=EAQcu6DLAS0)
