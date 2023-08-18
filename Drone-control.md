@@ -53,7 +53,8 @@ while True:
         drone.move(right = 0.5)
     if int(condition)== 0:
         time.sleep = 1
-        drone.move(left = 0.5)```
+        drone.move(left = 0.5)
+```
 
 The script firstly connects to the drone and to the TCP socket. The host is the ip of your machine that you are using. The port can be set to 9999. When connected, the abort option is initialized and the drone takes off. It then waits for input inside of the while-loop. When an input is received, the drone moves either right or left for 0.5 seconds. 
 
