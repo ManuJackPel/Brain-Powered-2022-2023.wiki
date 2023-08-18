@@ -1,59 +1,56 @@
-The Parrot AR drone 2.0 has a dedicated python library,`pyardrone`, which can be found via this link: https://pyardrone.readthedocs.io/en/latest/intro/. 
 
-The main takeaway of the script below is to demonstrate how the tcp connection works via the `socket` library and thus the drone can receive commands which can be translated into movement. There is also an abort option when ctrl + c is pressed. 
+The Parrot AR drone 2.0 has a dedicated python library,`pyardrone`, which can be found via this link: https://pyardrone.readthedocs.io/en/latest/intro/. The main takeaway of the script below is to demonstrate how the TCP connection works via the `socket` library and thus the drone can receive commands which can be translated into movement. There is also an abort option when ctrl + c is pressed. 
 
-``` ruby import signal
+# Commanding the drone
+
+Firstly we import the necessary libraries.
+```python
+import signal
 import time
 import socket
 from pyardrone import ARDrone
-drone = ARDrone(host='192.168.1.1', at_port=5556, navdata_port=5554, watchdog_interval=0.5, timeout=0.01, bind=True, connect=True)
+```
+
+Configuring and initiliazing the ARDrone Object. Further explanation of what the parameters mean can be found [here](https://pyardrone.readthedocs.io/en/latest/ardrone/#module-pyardrone.)
+
+```python
+# Configuration variables
+DRONE_HOST = '192.168.1.1'
+AT_PORT = 5556
+NAVDATA_PORT = 5554
+
+# Initialize the drone
+drone = ARDrone(host=DRONE_HOST, at_port=AT_PORT, navdata_port=NAVDATA_PORT, watchdog_interval=0.5, timeout=0.01, bind=True, connect=True)
 drone.navdata_ready.wait()  # wait until NavData is ready
+```
 
-# get local machine name (replace with the server's manually set IP)
-host = "192.168.4.20"
-port = 9999
+We need to provide a shutdown mechanism for the drone, safeguarding it from abrupt terminations that might otherwise leave it in an unpredictable state. Registered using signal.signal(signal.SIGINT, signalhandler), it's designed to capture keyboard interrupts (specifically when the user presses Ctrl+C). Instead of the script terminating immediately upon such an interrupt, the custom signalhandler function is called, which in turn calls the land() function, ensuring the drone safely lands before the script ends.
 
-def connect():
-    # create a socket object
-    global server
-    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-
-    # connection to hostname on the port.
-    server.connect((host, port))
-
-#abort upon ctrl+c press
-def land():
+```python
+# Define what should happen when terminating program
+def signalhandler(sig,frame):
     drone.land()
     print('landing...')
-def signalhandler(sig,frame):
-    land()
     raise KeyboardInterrupt
+
+# Run the function when receiving the termination signal
 signal.signal(signal.SIGINT, signalhandler)
+```
 
-connect()
+We start the drone using the drone.takeoff() command. Once airborne, the program continually calls the receive_condition() function. Based on this received condition, the drone's movement is determined. If the condition value is 1, the program pauses for a second and then directs the drone to move to the right at a speed or intensity of 0.5. Conversely, if the condition is 0, the drone is instructed to move to the left at the same speed after a similar pause. In the event that the receive_condition() function returns values other than 1 or 0, the drone doesn't receive any new movement instructions and continues with its current state until a recognized condition is received.
+
+```python
+
 drone.takeoff()
-print('taking off..')
-
 while True:
-    try:
-        # receive no more than 1024 bytes
-        condition = server.recv(1024)
-        condition = condition.decode('ascii')
-        print(condition)
-        if len(condition) == 0:
-            print("Disconnected!")
-            connect()
+	condition = receive_condition() # place holder
+	if int(condition) == 1:
+		time.sleep(1)
+		drone.move(right=0.5)
+	elif int(condition)== 0:
+		time.sleep(1)
+		drone.move(left=0.5)
 
-    except (ConnectionResetError, TimeoutError):
-        print("host offline, reconnecting..")
-        connect()
-   
-    if int(condition) == 1:
-        time.sleep = 1
-        drone.move(right = 0.5)
-    if int(condition)== 0:
-        time.sleep = 1
-        drone.move(left = 0.5)
 ```
 
 The script firstly connects to the drone and to the TCP socket. The host is the ip of your machine that you are using. The port can be set to 9999. When connected, the abort option is initialized and the drone takes off. It then waits for input inside of the while-loop. When an input is received, the drone moves either right or left for 0.5 seconds. 
