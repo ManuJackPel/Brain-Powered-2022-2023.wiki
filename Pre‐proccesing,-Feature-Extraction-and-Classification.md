@@ -8,4 +8,6 @@ The pipeline used in the academic year of 2022-2023 was relatively simple. Parti
 
 This pipeline was adapted from Dr. Marijn van Vliet. We recommend consulting his videos and source code for a better explanation. We will only indicate the main differences between his setup and ours. Notably, we use motor movements as opposed to motor imagery but this does not make much of a difference in the pipeline.
 
-[![Dr. van Vliet's tutorial](https://www.youtube.com/watch?v=EAQcu6DLAS0)](https://www.youtube.com/watch?v=EAQcu6DLAS0)
+A link to the source code can be found [here](https://github.com/wmvanvliet/neuroscience_tutorials/blob/master/eeg-bci/3.%20Imagined%20movement.ipynb). And a link to the video lectures can be found below.
+
+[![Dr. van Vliet's tutorial](https://img.youtube.com/vi/EAQcu6DLAS0/hqdefault.jpg)](https://www.youtube.com/watch?v=EAQcu6DLAS0)
