@@ -118,3 +118,64 @@ while True:
     data = sock.recv(1024).decode('ascii')
     print(f"Received: {data}")
 ```
+
+## Combined Script for receiving commands and instructing the drone
+
+Below is an example of what a script might look like for the PC which is both receiving commands and routing them to the drone. An additional line is added to make sure that the connections is re-established after seperation.
+
+```python
+import signal
+import time
+import socket
+from pyardrone import ARDrone
+
+# Configuration variables
+DRONE_HOST = '192.168.1.1'
+AT_PORT = 5556
+NAVDATA_PORT = 5554
+SERVER_HOST = "192.168.4.20"
+SERVER_PORT = 9999
+
+# Initialize the drone
+drone = ARDrone(host=DRONE_HOST, at_port=AT_PORT, navdata_port=NAVDATA_PORT, watchdog_interval=0.5, timeout=0.01, bind=True, connect=True)
+drone.navdata_ready.wait()  # wait until NavData is ready
+
+def connect():
+    global server
+    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    server.connect((SERVER_HOST, SERVER_PORT))
+
+def signalhandler(sig,frame):
+    drone.land()
+    print('landing...')
+    raise KeyboardInterrupt
+
+if __name__ == "__main__":
+    # Set up a signal handler to handle keyboard interrupt (Ctrl+C) and land the drone before terminating the script
+    signal.signal(signal.SIGINT, signalhandler)
+
+    connect()
+    drone.takeoff()
+    print('taking off..')
+
+    while True:
+        try:
+            condition = server.recv(1024)
+            condition = condition.decode('ascii')
+            print(condition)
+            if len(condition) == 0:
+                print("Disconnected!")
+                connect()
+
+        except (ConnectionResetError, TimeoutError):
+            print("host offline, reconnecting..")
+            connect()
+       
+        if int(condition) == 1:
+            drone.move(right = 0.5)
+            time.sleep(1)
+        elif int(condition)== 0:
+            drone.move(left = 0.5)
+            time.sleep(1)
+
+```
