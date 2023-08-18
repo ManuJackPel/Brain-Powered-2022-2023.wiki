@@ -1,7 +1,7 @@
 
 The Parrot AR drone 2.0 has a dedicated python library,`pyardrone`, which can be found via this link: https://pyardrone.readthedocs.io/en/latest/intro/. The main takeaway of the script below is to demonstrate how the TCP connection works via the `socket` library and thus the drone can receive commands which can be translated into movement. There is also an abort option when ctrl + c is pressed. 
 
-# Commanding the drone
+## Commanding the drone
 
 Firstly we import the necessary libraries.
 ```python
@@ -53,5 +53,38 @@ while True:
 
 ```
 
-The script firstly connects to the drone and to the TCP socket. The host is the ip of your machine that you are using. The port can be set to 9999. When connected, the abort option is initialized and the drone takes off. It then waits for input inside of the while-loop. When an input is received, the drone moves either right or left for 0.5 seconds. 
+## Sending drone commands to different PC 
 
+
+The script firstly connects to the drone and to the TCP socket. The host is the ip of your machine that you are using. The port can be set to 9999. It then waits for input inside of the while-loop. When an input is received, the drone moves either right or left for 0.5 seconds. We first import the socket module, which provides the tools to create and interact with network sockets. ANd the time module, which provides time-related functions. It's used in this script to create a pause between sending messages.
+
+```python
+import socket
+import time
+```
+
+Specify the IP adresss and port number of the computer running the server script. 
+
+```python
+SERVER_HOST = 192.168.1.21
+SERVER_PORT = 9999
+```
+
+Create a new socket object, specify that it an IPv4('AF_INET') socket using the TCP Protocol('SOCK_STREAM'). Bind the socket to the specified IP adresss and port number. Then tell the socket to start listening to connections, we specified a maximum of 5 but 1 is sufficient. When the socket accepts an incoming connection it returns a new socket (client_sock) representing the client and the address (client_address) of the client. We can then send a encoded message to the client using it's socket each second.
+
+
+```python
+def start_server():
+    server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    server_socket.bind((SERVER_HOST, SERVER_PORT))
+    server_socket.listen(5)
+    print(f"Listening for connections on {SERVER_HOST}:{SERVER_PORT}")
+    
+    client_sock, client_address = server_socket.accept()
+    print(f"Accepted connection from {client_address}")
+    
+    while True:
+        message = "1"
+        client_sock.send(message.encode('ascii'))
+        time.sleep(1)
+```
