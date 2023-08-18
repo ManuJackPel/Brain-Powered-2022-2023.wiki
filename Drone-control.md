@@ -55,8 +55,9 @@ while True:
 
 ## Sending drone commands to different PC 
 
+### Server/Sending PC
 
-The script firstly connects to the drone and to the TCP socket. The host is the ip of your machine that you are using. The port can be set to 9999. It then waits for input inside of the while-loop. When an input is received, the drone moves either right or left for 0.5 seconds. We first import the socket module, which provides the tools to create and interact with network sockets. ANd the time module, which provides time-related functions. It's used in this script to create a pause between sending messages.
+One PC will be responsible for classifying the EEG data and producing an appropriate command. The script firstly connects to the drone and to the TCP socket. The host is the ip of your machine that you are using. The port can be set to 9999. It then waits for input inside of the while-loop. When an input is received, the drone moves either right or left for 0.5 seconds. We first import the socket module, which provides the tools to create and interact with network sockets. ANd the time module, which provides time-related functions. It's used in this script to create a pause between sending messages.
 
 ```python
 import socket
@@ -87,4 +88,33 @@ def start_server():
         message = "1"
         client_sock.send(message.encode('ascii'))
         time.sleep(1)
+```
+
+### Client/Receiving PC
+
+The other PC is responsible for receiving the command and controlling the drone. The steps for establishing a client are similar to a server. We also make use of the socket module.
+
+```python 
+import socket
+```
+We define the port adress and IP of the server the PC should connect to. 
+ 
+```python
+SERVER_HOST = 192.168.1.21
+SERVER_PORT = 9999
+```
+
+We make another socket object using IPv4 and TCP/IP. Instead of binding to the IP adress and port we connect to it. If the connection is successful, the socket object is returned, allowing for future communication with the server. We can then use the socket object to receive up to 1024 bytes at a time. Once the data is received, it's decoded from ASCII format and stored.
+
+```python
+def connect_to_server():
+    client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    client_socket.connect((SERVER_HOST, SERVER_PORT))
+    return client_socket
+
+sock = connect_to_server()
+
+while True:
+    data = sock.recv(1024).decode('ascii')
+    print(f"Received: {data}")
 ```
