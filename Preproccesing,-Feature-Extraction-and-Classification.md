@@ -63,3 +63,61 @@ for trial, (start, end, _class) in enumerate(zip(task_start_indices, task_end_in
     else:
         trial_data['cl2'].append(trial_interval.iloc[:LEN_SLICE])
 ```
+
+### Making Common Spatial Patterns easier to use
+
+The code for the Common Spatial Pattern(CSP) was changed to improve readability and ease of use. We moved all the functions of the orginal code to a class. This way the user only has to provide the samples between two conditons to initialize the CSP Object. After initilization new samples can be passed to the CSP object, which then applies the mixing matrix and returns the components. 
+
+```python
+class CSP():
+    def __init__(self, cl_one_data, cl_two_data):
+        self.n_channels, self.n_samples, self.n_trials = cl_one_data.shape
+        self.W = self.csp(cl_one_data, cl_two_data)
+
+    def csp(self, trials_r, trials_f):
+        '''
+        Calculate the CSP transformation matrix W.
+        arguments:
+            trials_r - Array (channels x samples x trials) containing right hand movement trials
+            trials_f - Array (channels x samples x trials) containing foot movement trials
+        returns:
+            Mixing matrix W
+        '''
+        cov_r = self.cov(trials_r)
+        cov_f = self.cov(trials_f)
+        P = self.whitening(cov_r + cov_f)
+        B, _, _ = linalg.svd( P.T.dot(cov_f).dot(P) )
+        W = P.dot(B)
+        return W
+
+
+    def cov(self, trials):
+        ''' Calculate the covariance for each trial and return their average '''
+        ntrials = trials.shape[2]
+        covs = [ trials[:,:,i].dot(trials[:,:,i].T) / self.n_samples for i in range(ntrials) ]
+        return np.mean(covs, axis=0)
+
+
+    def whitening(self, sigma):
+        ''' Calculate a whitening matrix for covariance matrix sigma. '''
+        U, l, _ = linalg.svd(sigma)
+        return U.dot( np.diag(l ** -0.5) )
+
+
+    def __call__(self, trials):
+        ''' Apply a mixing matrix to each trial (basically multiply W with the EEG signal matrix)'''
+        ntrials = trials.shape[2]
+        trials_csp = np.zeros((self.n_channels, self.n_samples, self.n_trials))
+        for i in range(ntrials):
+            trials_csp[:,:,i] = self.W.T.dot(trials[:,:,i])
+        return trials_csp
+```
+
+
+```python
+# Calculating the CSP matrix
+csp = CSP(trials_condition_a, trials_condition_b)
+# Applying the matrix to new data
+csp_components = csp(new_trials)
+```
+
