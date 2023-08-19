@@ -121,3 +121,66 @@ csp = CSP(trials_condition_a, trials_condition_b)
 csp_components = csp(new_trials)
 ```
 
+### Use of Scikit learn
+
+Instead of writing the classifiers from scratch we highly advise to use the [scikit-learn library](https://scikit-learn.org/stable/). The library is the standard Python library for classic machine learning. It allows users to easily fit classifers and use them to predict future data. Other benefits include confidence that the classifiers work and a wide array of documentation. Below is an example of how the accuracy of different classifiers can be evaluated during offline classification.
+
+```python
+
+from sklearn.svm import SVC
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+import numpy as np
+
+# Prepare the data
+# Concatenate data for each class and reshape for classifier input.
+# Create target labels for training and test data.
+train_data = np.transpose(np.concatenate((train[cl1], train[cl2]), axis=1))
+test_data = np.transpose(np.concatenate((test[cl1], test[cl2]), axis=1))
+train_labels = np.concatenate((np.ones(train[cl1].shape[1]), np.zeros(train[cl2].shape[1])))
+test_labels = np.concatenate((np.ones(test[cl1].shape[1]), np.zeros(test[cl2].shape[1])))
+
+# Create SVM, LDA, and KNN models.
+svm = SVC(kernel='linear')
+lda = LinearDiscriminantAnalysis()
+knn = KNeighborsClassifier(n_neighbors=3)
+
+# Fit the models on the training data.
+for model in [svm, lda, knn]:
+    model.fit(train_data, train_labels)
+
+# Predictions
+# Predict labels for test and train data using the trained models.
+predictions = {
+    'svm': {
+        'test': svm.predict(test_data),
+        'train': svm.predict(train_data),
+    },
+    'lda': {
+        'test': lda.predict(test_data),
+        'train': lda.predict(train_data),
+    },
+    'knn': {
+        'test': knn.predict(test_data),
+        'train': knn.predict(train_data),
+    }
+}
+
+# Calculate accuracies
+# Compute accuracy scores for both training and test data for each model.
+accuracies = {}
+for model_name, model_data in predictions.items():
+    accuracies[model_name] = {}
+    # Compute accuracies for both train and test data
+    accuracies[model_name]['train'] = accuracy_score(train_labels, model_data['train'])
+    accuracies[model_name]['test'] = accuracy_score(test_labels, model_data['test'])
+
+
+# Display results
+# Print accuracy scores for each classifier on train and test datasets.
+for model_name, model_data in accuracies.items():
+    print(f"{model_name.upper()} Accuracy (Train Data): {model_data['train']}")
+    print(f"{model_name.upper()} Accuracy (Test Data): {model_data['test']}")
+```
+
