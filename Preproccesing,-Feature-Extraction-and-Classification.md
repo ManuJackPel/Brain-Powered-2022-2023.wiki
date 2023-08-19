@@ -11,3 +11,55 @@ This pipeline was adapted from Dr. Marijn van Vliet. We recommend consulting his
 A link to the source code can be found [here](https://github.com/wmvanvliet/neuroscience_tutorials/blob/master/eeg-bci/3.%20Imagined%20movement.ipynb). And a link to the video lectures can be found below.
 
 [![Dr. van Vliet's tutorial](https://img.youtube.com/vi/EAQcu6DLAS0/hqdefault.jpg)](https://www.youtube.com/watch?v=EAQcu6DLAS0)
+
+### Importing Data
+
+Here's a revised version of your writing while retaining the style:
+
+The first distinction is how we import the data. The original code taps uses a public dataset from a BCI competition, housed within a Matlab file. Consequently. Meanwhile we rely on data from our experimental paradigm, which was recorded by EventIDE. EventIDE archives the recorded data using two distinct files. The primary file showcases raw data, where each column signifies a channel, and rows depict voltage at specific times. Notably, this file includes an additional 'marker' row, pinpointing the onset of a condition. This row will not indicate the exact type of condition. This is fixed by using the second file, termed the 'Base Report'. This report holds the relevant condition information and some supplementary metadata. To craft a comprehensive pandas DataFrame, one must combine data from both these files.
+
+The code you see is from 2022-2023. But, depending on how you've set up EventIDE, it might not fit perfectly. One key point here is the LEN_SLICE variable. EventIDE sometimes misses samples during a condition. This means two conditions, even if they last the same amount of time, could have different sample counts. So, to keep things consistent, we use LEN_SLICE to set a fixed sample size, even if that means cutting some off.
+
+
+```python
+import pandas as pd
+import numpy as np
+
+# Constants
+BASE_REPORT_PATH = '/eventide_data/BaseReport.csv'
+RAW_DATA_PATH = '../eventide_data/manumm/SignalData_Manu-MM.csv'
+LEN_SLICE = 820  # length of file in indices
+
+# Importing Base Report
+base_report = pd.read_csv(BASE_REPORT_PATH, skiprows=8, index_col=None)
+base_report.rename(columns={"Trial Number": 'trial number', 
+                            "Hand Condition": 'condition'}, inplace=True)
+
+# Extract the trial conditions as integers
+trial_condition = base_report['condition'].apply(int).to_numpy()
+
+# Import raw data and adjust column names
+raw_data = pd.read_csv(RAW_DATA_PATH, delimiter='\t', skiprows=1)
+raw_data.reset_index(inplace=True)
+raw_data.columns = ['Timestamp', 'Fp1', 'Fp2', 'F3', 'F4', 'C3', 'C4', 'P3', 'P4', 
+                    'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6', 'Fz', 'Cz', 
+                    'Pz', 'Hardware timestamp', 'marker', 'marker time', 'marker type', 'bs1']
+
+# Determine indices for task start and end based on markers
+task_start_indices = raw_data[raw_data['marker type'] == 'trial'].index
+task_end_indices = raw_data[raw_data['marker type'] == 'Pause'].index
+
+# Extract relevant data for each trial and sort by class
+trial_data = {'cl1': [], 'cl2': []}
+
+for trial, (start, end, _class) in enumerate(zip(task_start_indices, task_end_indices, trial_condition)):
+    trial_interval = raw_data[start:end].drop(columns=['Timestamp', 'Hardware timestamp', 'bs1', 
+                                                       'marker', 'marker time', 'marker type'])
+    trial_interval.reset_index(drop=True, inplace=True)
+
+    # Classify the data based on its type and slice to 820 rows
+    if _class == 0:
+        trial_data['cl1'].append(trial_interval.iloc[:LEN_SLICE])
+    else:
+        trial_data['cl2'].append(trial_interval.iloc[:LEN_SLICE])
+```
